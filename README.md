@@ -41,7 +41,7 @@ for Flagship 3 (Sales Forecasting, due 18 Dec 2026).
 | `src/generate_data.py` | Regenerates the SAMPLE CSV (seed 21, deterministic) |
 | `src/run_techniques.py` | The 10 pandas techniques + summary.json + findings.md |
 | `src/build_chart.py` | Builds the monthly revenue trend chart |
-| `src/checks.py` | Checks as code — 652 checks, all passing |
+| `src/checks.py` | Checks as code — 654 checks, all passing |
 | `requirements.txt` | pandas + matplotlib (`pandas>=2.0,<3`, `matplotlib>=3.7,<4`) |
 
 ![Monthly revenue and 12-month moving average](outputs/monthly_revenue_trend.png)
@@ -63,13 +63,13 @@ for Flagship 3 (Sales Forecasting, due 18 Dec 2026).
 | Backtest MAPE (Oct–Dec 2025) | Naive 26.44% / seasonal-naive 13.14% |
 | Jan–Mar 2026 forecast (seasonal-naive) | PKR 8,621,000 / 6,800,900 / 9,182,000 |
 | Weekend vs weekday | +15.9% (PKR 312,988 vs 270,055 a day) |
-| Checks | 652 passing (`python3 src/checks.py`) |
+| Checks | 654 passing (`python3 src/checks.py`) |
 
 ## The 10 techniques
 
 | # | Technique | pandas pattern | What it answers |
 |---|---|---|---|
-| 1 | Monthly resample | `resample("M").sum()` | What does each month actually total? |
+| 1 | Monthly resample | `resample("ME").sum()` | What does each month actually total? |
 | 2 | Rolling averages | `rolling(3)` / `rolling(12).mean()` | Where is the trend under the noise? |
 | 3 | MoM growth | `pct_change()` | Which month jumped, which fell? |
 | 4 | YoY growth | same month, prior year | Are we beating last year, every month? |
@@ -116,7 +116,7 @@ for Flagship 3 (Sales Forecasting, due 18 Dec 2026).
 | Seasonality (Dec / Feb) | 150.71 / 69.26 |
 | MAPE naive / seasonal-naive | 26.44% / 13.14% |
 | Weekend vs weekday gap | +15.9% |
-| Checks | 652 passing (`python3 src/checks.py`) |
+| Checks | 654 passing (`python3 src/checks.py`) |
 
 Verification: `python3 src/checks.py` — every headline number is
 recomputed from the raw CSV with the standard library only (no
@@ -168,4 +168,4 @@ for determinism (see `src/checks.py`).
 
 ## Published
 
-Publish pending: https://github.com/mhkh-stock/mini21-python-pandas-time-series
+Published: https://github.com/mhkh-stock/mini21-python-pandas-time-series

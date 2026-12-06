@@ -16,6 +16,7 @@ import csv
 import hashlib
 import json
 import math
+import re
 import subprocess
 import sys
 import tempfile
@@ -66,6 +67,7 @@ def main():
     needed = [RAW, OUT / "summary.json", OUT / "findings.md",
               OUT / "monthly_revenue_trend.png",
               ROOT / "README.md", ROOT / "data" / "README.md",
+              ROOT / "LICENSE",
               ROOT / "requirements.txt", ROOT / ".gitignore",
               ROOT / "src" / "generate_data.py",
               ROOT / "src" / "run_techniques.py",
@@ -78,6 +80,15 @@ def main():
             "weekday_weekend"], start=1)]
     for p in needed:
         check(f"exists {p.name}", p.is_file(), "missing file")
+
+    # Missing files fail cleanly here — later sections read these
+    # files, and must never crash with a traceback instead of FAIL.
+    if FAILED:
+        print(f"{PASSED} checks passed, {len(FAILED)} failed")
+        print("FAILURES:")
+        for f in FAILED:
+            print(" -", f)
+        sys.exit(1)
 
     # chart is a real PNG
     png = (OUT / "monthly_revenue_trend.png").read_bytes()
@@ -516,6 +527,16 @@ def main():
             h1 = hashlib.sha256(RAW.read_bytes()).hexdigest()
             h2 = hashlib.sha256(regen.read_bytes()).hexdigest()
             check("generator deterministic (byte-identical)", h1 == h2)
+
+    # ---------- README check-count claim stays true ----------
+    # This is the LAST check: it passes only when the README's
+    # "N checks" claim equals the suite size including this check,
+    # so the claim can never drift from the real suite again.
+    m = re.search(r"(\d+) checks", readme)
+    check("README check count matches suite size",
+          m is not None and int(m.group(1)) == PASSED + 1,
+          f"README claims {m.group(1) if m else 'nothing'}"
+          f" but the suite has {PASSED + 1} checks")
 
     print(f"{PASSED} checks passed, {len(FAILED)} failed")
     if FAILED:

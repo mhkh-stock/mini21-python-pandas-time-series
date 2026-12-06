@@ -36,7 +36,7 @@ def main():
     n_days = len(df)
 
     # --- Technique 1: daily -> monthly resample ----------------------
-    monthly = (df.set_index("date").resample("M")  # "M": pandas < 2.2 alias
+    monthly = (df.set_index("date").resample("ME")
                  .agg(days=("revenue", "size"),
                       units=("units", "sum"),
                       revenue_pkr=("revenue", "sum"),
@@ -146,7 +146,7 @@ def main():
     t07.to_csv(OUT / "technique_07_cagr.csv", index=False)
 
     # --- Technique 8: best / worst months and quarters ---------------
-    quarterly = (df.set_index("date").resample("Q")["revenue"].sum()
+    quarterly = (df.set_index("date").resample("QE")["revenue"].sum()
                    .reset_index())
     quarterly["quarter"] = quarterly["date"].apply(
         lambda d: f"{d.year}-Q{(d.month - 1) // 3 + 1}")
