@@ -528,6 +528,13 @@ def main():
             h2 = hashlib.sha256(regen.read_bytes()).hexdigest()
             check("generator deterministic (byte-identical)", h1 == h2)
 
+    # regression: YoY rows are derived (every month that has a
+    # same-month-last-year), not tied to a fixed start year
+    _months = [r["month"] for r in read_csv(OUT / "technique_01_monthly_resample.csv")]
+    _yoy = read_csv(OUT / "technique_04_yoy_growth.csv")
+    check("YoY rows == months with a prior-year month in the data",
+          len(_yoy) == sum(1 for m in _months
+                           if f"{int(m[:4]) - 1}-{m[5:]}" in _months))
     # ---------- README check-count claim stays true ----------
     # This is the LAST check: it passes only when the README's
     # "N checks" claim equals the suite size including this check,

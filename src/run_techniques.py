@@ -26,6 +26,10 @@ def money(x):
 
 def main():
     df = pd.read_csv(RAW, parse_dates=["date"])
+    if len(df) < 365 or df["date"].isna().all():
+        raise ValueError(
+            "sales_daily_SAMPLE.csv needs at least a year of dated "
+            f"daily rows for these techniques; got {len(df)} row(s)")
     df["month"] = df["date"].dt.strftime("%Y-%m")
     df["day_of_week"] = df["date"].dt.day_name()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -64,8 +68,8 @@ def main():
     rows = []
     for m in monthly["month"]:
         y, mo = int(m[:4]), m[5:]
-        if y == 2023:
-            continue
+        if f"{y - 1}-{mo}" not in rev:
+            continue  # no same month last year in the data
         prior = rev[f"{y - 1}-{mo}"]
         rows.append({
             "month": m,
